@@ -1,0 +1,6 @@
+{
+  "name": "voices-of-support",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@vercel/blob": "^1.0.0" }
+}

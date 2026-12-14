@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voices of Support | समर्थनाचे स्वर</title>
+<meta name="description" content="Public figures who have visited or publicly supported the Banjara ST recognition cause. Banjara Digital Solidarity, an independent community initiative.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf5e9;--surf:#fff;--ink:#1d2a22;--mute:#4f5d54;--g:#1f4d36;--hd:#163a29;--sf:#c9791b;--line:#e2d9c2}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a14;--surf:#16251c;--ink:#efe9d8;--mute:#b4bfb5;--g:#7fc3a0;--hd:#0b130e;--sf:#e6a04a;--line:#2a3d31;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.7 'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+.hd{background:var(--hd);color:#faf5e9;padding:calc(2rem + env(safe-area-inset-top,0)) 1.1rem 1.8rem;border-bottom:4px solid var(--sf)}
+.w{max-width:860px;margin:0 auto}
+h1,h2{font-family:'Noto Serif Devanagari',Georgia,serif;line-height:1.3;margin:0 0 .3rem}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);color:#faf5e9}.mr{color:#f1b560;font:700 1.25rem 'Noto Serif Devanagari',serif;margin:0 0 .6rem}
+.hd p{margin:0;color:#e6dcc2;max-width:60ch}
+main{padding:1.5rem 1.1rem 2.5rem}
+h2{font-size:1.4rem;color:var(--g);margin-top:1.8rem;display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+h2 small{font:400 1rem 'Noto Sans Devanagari',sans-serif;color:var(--mute)}
+.n{font:700 .8rem sans-serif;background:var(--sf);color:#1b1206;border-radius:99px;padding:.05rem .6rem}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.7rem 0}
+.card h3{margin:0;font-size:1.15rem}.sub{color:var(--mute);font-size:.95rem;margin:.1rem 0 .4rem}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:1rem;margin:.7rem 0}
+.own{border:2px solid var(--sf)}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+input,select{width:100%;font:inherit;padding:.65rem;border:1.5px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:grid;gap:0 .8rem}@media(min-width:640px){.row{grid-template-columns:1fr 1fr}}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 1.2rem;background:var(--sf);color:#1b1206;margin:.8rem .5rem 0 0}
+button.o{background:transparent;border:2px solid var(--mute);color:var(--ink);min-height:38px;padding:0 .9rem;margin:.3rem .4rem 0 0;font-weight:600}
+button.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;margin:0;font-weight:400;padding:0}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+.err{color:#b3261e;font-weight:700}@media(prefers-color-scheme:dark){.err{color:#ff9a8f}}
+footer{max-width:860px;margin:0 auto;padding:0 1.1rem 2rem;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="hd"><div class="w"><h1>Voices of Support</h1><p class="mr" lang="mr">समर्थनाचे स्वर</p><p>Public figures who have visited our community or spoken in support of the Banjara ST recognition cause.</p></div></div>
+<main class="w" id="app" aria-live="polite"></main>
+<footer>Listing is a record of documented visits or statements. It is not an endorsement of any person or party, and does not mean the person endorses this initiative or promises any outcome. Independent community initiative. Errors are corrected promptly.
+<div id="adm"></div></footer>
+<script>
+const CATS=[["MLA","MLA","आमदार"],["MP","MP","खासदार"],["Others","Others","इतर"]];
+let entries=[],loaded=false,loadErr=false,admin=false,editId=null,busy=false,confirmId=null,msg='',showLogin=false;
+const KEY='vos-admin';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const mk=(t,a)=>Object.assign(document.createElement(t),a||{});
+const app=document.getElementById('app'),adm=document.getElementById('adm');
+const pw=()=>{try{return sessionStorage.getItem(KEY)||''}catch(e){return ''}};
+async function api(entriesOrNull){
+  const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+pw()},body:JSON.stringify(entriesOrNull?{entries:entriesOrNull}:{})});
+  if(r.status===401)throw Object.assign(new Error('Wrong password or session expired.'),{auth:true});
+  if(!r.ok)throw new Error('Save failed ('+r.status+').');
+  return r.json()}
+function field(lbl,input){const w=el('div'),l=el('label',null,lbl);input.id='f'+Math.random().toString(36).slice(2);l.htmlFor=input.id;w.append(l,input);return w}
+function formCard(){
+  const cur=entries.find(x=>x.id===editId)||{};
+  const c=el('form','card own');c.noValidate=true;c.append(el('h3',null,editId?'Edit entry':'Add a name'));
+  const cat=mk('select',{name:'cat'});CATS.forEach(k=>{const o=mk('option',{value:k[0],textContent:k[1]+' / '+k[2]});if(cur.cat===k[0])o.selected=true;cat.append(o)});
+  const name=mk('input',{required:true,value:cur.name||'',autocomplete:'off',maxLength:120});
+  const role=mk('input',{required:true,value:cur.role||'',placeholder:'e.g. constituency, or position',maxLength:160});
+  const party=mk('input',{value:cur.party||'',placeholder:'optional',maxLength:80});
+  const kind=mk('select');[['visit','Visited the community'],['statement','Public statement of support']].forEach(k=>{const o=mk('option',{value:k[0],textContent:k[1]});if(cur.kind===k[0])o.selected=true;kind.append(o)});
+  const date=mk('input',{type:'date',value:cur.date||''});
+  const r1=el('div','row');r1.append(field('Category',cat),field('Full name',name));
+  const r2=el('div','row');r2.append(field('Constituency / role',role),field('Party (optional)',party));
+  const r3=el('div','row');r3.append(field('Type',kind),field('Date (optional)',date));
+  c.append(r1,r2,r3);
+  const err=el('p','err',msg);err.setAttribute('role','alert');c.append(err);
+  c.append(mk('button',{type:'submit',textContent:editId?'Save changes':'Add to list',disabled:busy}));
+  if(editId)c.append(mk('button',{type:'button',className:'o',textContent:'Cancel',onclick(){editId=null;render()}}));
+  c.addEventListener('submit',ev=>{ev.preventDefault();
+    if(!c.checkValidity()){err.textContent='Please fill name and constituency / role.';return}
+    const item={id:cur.id||Date.now().toString(36),cat:cat.value,name:name.value.trim(),role:role.value.trim(),party:party.value.trim(),kind:kind.value,date:date.value};
+    persist(editId?entries.map(x=>x.id===editId?item:x):[...entries,item])});
+  return c}
+function entryCard(x){
+  const c=el('div','card');c.append(el('h3',null,x.name));
+  c.append(el('p','sub',[x.role,x.party,x.kind==='visit'?'Visit':'Public statement',x.date].filter(Boolean).join(' · ')));
+  if(admin){const b=el('div');
+    b.append(mk('button',{type:'button',className:'o',textContent:'Edit',onclick(){editId=x.id;msg='';render();scrollTo(0,0)}}));
+    b.append(mk('button',{type:'button',className:'o',textContent:confirmId===x.id?'Tap again to remove':'Remove',onclick(){if(confirmId===x.id)persist(entries.filter(y=>y.id!==x.id));else{confirmId=x.id;render()}}}));
+    c.append(b)}
+  return c}
+function render(){
+  app.replaceChildren();
+  if(admin)app.append(formCard());
+  if(loadErr)app.append(el('div','empty','The list could not be loaded right now. Please refresh in a moment.'));
+  else if(!loaded)app.append(el('div','empty','Loading…'));
+  else CATS.forEach(k=>{
+    const list=entries.filter(x=>x.cat===k[0]).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.name.localeCompare(b.name));
+    const h=el('h2',null,k[1]);h.append(el('small',null,k[2]),el('span','n',String(list.length)));app.append(h);
+    if(list.length)list.forEach(x=>app.append(entryCard(x)));else app.append(el('div','empty','No names added yet.'))});
+  renderAdm()}
+function renderAdm(){
+  adm.replaceChildren();
+  if(admin){adm.append(mk('button',{className:'lnk',textContent:'Log out',onclick(){try{sessionStorage.removeItem(KEY)}catch(e){}admin=false;editId=null;render()}}));return}
+  if(!showLogin){adm.append(mk('button',{className:'lnk',textContent:'Admin',onclick(){showLogin=true;render()}}));return}
+  const f=el('form');const p=mk('input',{type:'password',autocomplete:'current-password',placeholder:'Admin password'});p.setAttribute('aria-label','Admin password');
+  const e=el('p','err');e.setAttribute('role','alert');
+  f.append(p,mk('button',{type:'submit',textContent:'Log in'}),e);
+  f.addEventListener('submit',async ev=>{ev.preventDefault();try{sessionStorage.setItem(KEY,p.value)}catch(x){}
+    try{await api(null);admin=true;showLogin=false;render()}catch(x){try{sessionStorage.removeItem(KEY)}catch(y){}e.textContent=x.message}});
+  adm.append(f)}
+async function persist(next){
+  if(busy)return;busy=true;msg='';render();
+  try{const r=await api(next);entries=r.entries;editId=null;confirmId=null}
+  catch(e){msg=e.message;if(e.auth){admin=false;try{sessionStorage.removeItem(KEY)}catch(x){}}}
+  busy=false;render()}
+(async()=>{render();
+  try{const r=await fetch('/api/list');if(!r.ok)throw 0;entries=(await r.json()).entries||[];loaded=true}catch(e){loadErr=true}
+  render();
+  if(pw()){try{await api(null);admin=true;render()}catch(e){try{sessionStorage.removeItem(KEY)}catch(x){}}}})();
+</script>
+</body>
+</html>
