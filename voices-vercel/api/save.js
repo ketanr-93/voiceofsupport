@@ -6,6 +6,9 @@ const CATS = ['MLA', 'MP', 'Others'];
 const KINDS = ['visit', 'statement'];
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const hash = (s) => createHash('sha256').update(s).digest();
+const TOKEN =
+  process.env.BLOB_READ_WRITE_TOKEN ||
+  Object.entries(process.env).find(([k]) => k.endsWith('READ_WRITE_TOKEN'))?.[1];
 
 function isAdmin(req) {
   const pw = process.env.ADMIN_PASSWORD || '';
